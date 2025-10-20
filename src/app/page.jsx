@@ -1,12 +1,52 @@
-import Image from "next/image";
+'use client';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  
+  const slides = [
+    {
+      image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200",
+      title: "Sets you as a trend",
+      subtitle: "aesthetically stylish setter"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200",
+      title: "Transform Your Space",
+      subtitle: "with elegant furniture collections"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=1200",
+      title: "Modern Living Redefined",
+      subtitle: "comfort meets contemporary design"
+    }
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const goToSlide = (index) => {
+    setCurrentSlide(index);
+  };
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Navigation */}
       <nav className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 text-white">
         <div className="flex items-center space-x-12">
-          <div className="text-2xl font-bold text-red-600">VALEX</div>
+          <div className="text-2xl font-bold text-red-600">VALEXA</div>
           <div className="hidden md:flex space-x-8 text-sm">
             <a href="#" className="hover:text-gray-300">Living Room</a>
             <a href="#" className="hover:text-gray-300">Bedroom</a>
@@ -29,14 +69,62 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative h-screen">
-        <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: "url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200')"}}>
-          <div className="absolute inset-0 bg-black/40"></div>
+      {/* Hero Section - Sliding Banner */}
+      <section className="relative h-screen overflow-hidden">
+        {/* Slides */}
+        <div className="relative h-full">
+          {slides.map((slide, index) => (
+            <div
+              key={index}
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                index === currentSlide ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <div 
+                className="absolute inset-0 bg-cover bg-center"
+                style={{backgroundImage: `url('${slide.image}')`}}
+              >
+                <div className="absolute inset-0 bg-black/40"></div>
+              </div>
+              <div className="relative z-10 flex flex-col items-center justify-center h-full text-white px-4">
+                <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in">{slide.title}</h1>
+                <p className="text-xl md:text-2xl text-gray-200 animate-fade-in">{slide.subtitle}</p>
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="relative z-10 flex flex-col items-center justify-center h-full text-white px-4">
-          <h1 className="text-5xl md:text-7xl font-bold mb-4">Sets you as a trend</h1>
-          <p className="text-xl md:text-2xl text-gray-200">aesthetically stylish setter</p>
+
+        {/* Previous Button */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/30 text-white p-3 rounded-full backdrop-blur-sm transition"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        {/* Next Button */}
+        <button
+          onClick={nextSlide}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/30 text-white p-3 rounded-full backdrop-blur-sm transition"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        {/* Dots Navigation */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex space-x-3">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => goToSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all ${
+                index === currentSlide ? 'bg-white w-8' : 'bg-white/50 hover:bg-white/75'
+              }`}
+            />
+          ))}
         </div>
       </section>
 
@@ -44,9 +132,9 @@ export default function Home() {
       <section className="py-16 px-8 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Creations with <span className="text-purple-600">purpose</span></h2>
+            <h2 className="text-4xl text-red-500 font-bold mb-4">Creations with <span className="text-purple-600">purpose</span></h2>
             <p className="text-gray-600 mb-4">Many choices live inside every indoor & outdoor space</p>
-            <button className="border border-gray-800 px-6 py-2 hover:bg-gray-800 hover:text-white transition">Explore Now</button>
+            <button className="border border-gray-800 px-6 py-2 hover:bg-gray-800 text-purple-700 hover:text-white transition">Explore Now</button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white p-6 rounded-lg shadow-sm">
@@ -179,4 +267,3 @@ export default function Home() {
     </div>
   );
 }
-
